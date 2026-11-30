@@ -28,22 +28,22 @@ Everything the hub shows comes from two hand-editable YAML files:
 - [`data/creators.yaml`](data/creators.yaml) — the builders.
 - [`data/games.yaml`](data/games.yaml) — the games and tools.
 
-The YAML stays canonical: `npm run build` normalizes it in Node and embeds the
-result in `index.html`, and `npm run check` fails when the embedded copy drifts
-from `data/`. The browser validates that data with the shared layer in
-[`src/lib/data.mjs`](src/lib/data.mjs); the Node side reads the YAML through the
-same parser in [`src/lib/yaml.mjs`](src/lib/yaml.mjs).
+The YAML stays canonical. `npm run build` reads it in Node, refuses invalid
+data, and embeds the normalized result in `index.html`. Both sides use one small
+dependency-free parser in [`src/lib/yaml.mjs`](src/lib/yaml.mjs) and one
+normalize/validate layer in [`src/lib/data.mjs`](src/lib/data.mjs).
 
-The app module is bundled into `index.html` so the first paint does not wait on
-the module graph, and the stylesheet files are inlined in document order for the
-same reason. After editing anything under `src/` or `css/`, run `npm run build`;
-`npm run check` fails until the embedded blocks match the sources.
+The build also bundles the app module, inlines the stylesheets in document order,
+and writes the image preloads, so the first paint waits on no extra requests.
+After editing anything under `data/`, `src/`, `css/`, or `assets/`, run
+`npm run build`. `npm run check` fails until the embedded blocks match their
+sources. Vercel runs the same build on deploy.
 
 ### Add a builder
 
 Copy a block in `data/creators.yaml`, give it a new id, and fill in `name`,
 `handle`, `github`, `color`, and `bio`. Reference the id from any entry's
-`creator` or `editors`.
+`creator` or `editors`. Then run `npm run build`.
 
 ### Add a game or tool
 
@@ -51,8 +51,9 @@ Copy a block in `data/creators.yaml`, give it a new id, and fill in `name`,
    documented at the top of the file).
 2. Drop a `1440x900` capture at `assets/<id>.png`, where `<id>` matches the
    entry's `id`.
-3. Run `npm run assets` to generate the `640x400` card and `1200x750` detail
-   WebP variants.
+3. Run `npm run assets` to generate the `400x250`, `640x400`, `800x500`,
+   `1080x675`, and `1200x750` WebP variants.
+4. Run `npm run build`.
 
 That's it — the listing, search, filters, sort, builder counts, footer, online
 count, and the static checks all derive from that one entry. An entry with no

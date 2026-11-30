@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { loadDataSync, fromRoot } from "../src/lib/node.mjs";
 import { validateData, SCREENSHOT_CONTRACT } from "../src/lib/data.mjs";
 import { assertImageContract } from "./image-metadata.mjs";
-import { bundleApp, embeddedBundle, dataPayload, embeddedData, cssPayload, embeddedCss, assetVersion } from "./bundle.mjs";
+import { bundleApp, embeddedBundle, dataPayload, embeddedData, cssPayload, embeddedCss, preloadPayload, embeddedPreload, assetVersion } from "./bundle.mjs";
 
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -98,31 +98,15 @@ if (!html.includes(`href="assets/fonts/space-grotesk-2.woff2?v=${assetVersion()}
   fail("the font preload must carry the current asset version or the font loads twice");
 }
 
-const homeAt = html.indexOf("<!--app:homepreload:start-->");
+const preloadAt = html.indexOf("<!--app:preload:start-->");
 const dataAt = html.indexOf("<!--app:data:start-->");
-if (homeAt === -1 || homeAt > dataAt) {
-  fail("the home preload must come before the data block so the image starts earlier");
-}
-if (!html.includes(`assets/twenty-five-detail.webp?v=${assetVersion()}`)) {
-  fail("the home preload must carry the current asset version");
-}
-if (loadDataSync().games[0].id !== "twenty-five") {
-  fail("the home preload hardcodes twenty-five; the first game must stay first");
-}
-const preloadAt = html.indexOf("const deepLink");
-const shotList = `,${loadDataSync().games.filter((game) => game.screenshot).map((game) => game.id).join(",")},`;
-if (dataAt === -1) {
-  fail("index.html is missing the embedded data block");
-} else if (preloadAt === -1) {
-  fail("the deep-link preload is missing");
-} else if (preloadAt > dataAt) {
-  fail("the deep-link preload must come before the data block so the image starts earlier");
-} else if (!html.includes(`"${shotList}".includes("," + deepLink[1] + ",")`)) {
-  fail("the deep-link preload id list is out of date with the data");
-} else if (!html.includes('backdrop.setAttribute("imagesizes", "(max-width: 520px) calc(100vw - 32px), 360px")')) {
-  fail("the deep-link backdrop preload must use the library card sizes");
-} else if (!html.includes(`?v=${assetVersion()}`)) {
-  fail("the deep-link preload must carry the current asset version");
+const embeddedPreloads = embeddedPreload(html);
+if (embeddedPreloads === null) {
+  fail("index.html is missing the image preload block (run npm run build)");
+} else if (embeddedPreloads !== preloadPayload()) {
+  fail("index.html image preload block is out of date with data/ or assets/ (run npm run build)");
+} else if (dataAt === -1 || preloadAt > dataAt) {
+  fail("the image preloads must come before the data block so the images start earlier");
 }
 
 for (const snippet of ["First or Eighth", "favicon.svg"]) {
