@@ -4,7 +4,9 @@
 
 The hub is a dependency-light static site at the repository root. Global tokens
 live in `styles.css`; shell, shared primitives, library/card, detail-overlay,
-creator, and responsive rules are split into focused files under `css/`.
+creator, and responsive rules are split into focused files under `css/`. The
+build inlines them into `index.html` in that order, so the browser makes no
+stylesheet requests.
 
 ## Architecture
 
@@ -16,17 +18,23 @@ src/
   lib/yaml.mjs    # dependency-free YAML parser (browser + Node)
   lib/data.mjs    # normalize + validate (pure, shared)
   lib/node.mjs    # Node-side loader for the scripts
-  data.mjs        # browser loader: fetch YAML -> parse -> build -> validate
+  data.mjs        # browser loader: read the data embedded by the build
+  chunk.mjs       # first-pass and idle chunk plan for long grids
   app.js          # hash router + views + modal layer
 scripts/
+  build.mjs             # embeds data, bundle, styles and preloads in index.html
+  bundle.mjs            # shared build helpers for build and check
   check-site.mjs        # static + data + image checks
   generate-screenshots.mjs
   image-metadata.mjs
 ```
 
-The YAML files are the **single canonical source**. The browser fetches them at
-runtime (no build step) and the Node scripts read the same files through the
-same parser and data layer, so the rendered site and the checks cannot drift.
+The YAML files are the **single canonical source**. `npm run build` normalizes
+them in Node, refuses invalid data, and embeds the result in `index.html`; the
+browser uses that data directly. The Node checks read the same files through the
+same parser and data layer, so the rendered site and the checks cannot drift. The
+same build bundles the entry module and writes the image preloads; `npm run check`
+fails when any embedded block no longer matches its source.
 
 ## Relevant Design Aspects Implemented
 
