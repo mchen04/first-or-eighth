@@ -4,7 +4,10 @@
 // share exactly the same normalization and rules.
 
 const SCREENSHOT_CONTRACT = {
+  compact: { suffix: "-400.webp", format: "webp", width: 400, height: 250 },
   card: { suffix: "-card.webp", format: "webp", width: 640, height: 400 },
+  wide: { suffix: "-800.webp", format: "webp", width: 800, height: 500 },
+  large: { suffix: "-1080.webp", format: "webp", width: 1080, height: 675 },
   detail: { suffix: "-detail.webp", format: "webp", width: 1200, height: 750 },
   fallback: { suffix: ".png", format: "png", width: 1440, height: 900 }
 };

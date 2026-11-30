@@ -1,5 +1,6 @@
 import { loadData } from "./data.mjs";
 import { GENRES } from "./lib/data.mjs";
+import { planChunks } from "./chunk.mjs";
 
 // ---------------------------------------------------------------------------
 // State
@@ -203,7 +204,7 @@ function onInput(event) {
   }
   if (event.target.matches("[data-sort]")) {
     state.sort = event.target.value;
-    renderResults();
+    renderResults(true);
   }
 }
 
@@ -263,15 +264,126 @@ function renderBackground() {
 
   viewRoot.innerHTML = wanted === "creators" ? creatorsPage() : libraryPage();
   mountedPage = wanted;
+  if (wanted === "library") renderResults();
+  else renderCreatorGames();
 }
 
-function renderResults() {
+let creatorToken = 0;
+
+function renderCreatorGames() {
+  const token = ++creatorToken;
+  const queue = [...document.querySelectorAll("[data-creator-games]")].map((element) => {
+    element.replaceChildren();
+    const id = element.getAttribute("data-creator-games");
+    return { element, rows: creatorList(id).listed.map((game) => creatorRow(game, id)), index: 0 };
+  });
+  let slot = 0;
+  const step = () => {
+    if (token !== creatorToken) return;
+    let budget = 80;
+    while (slot < queue.length && budget > 0) {
+      const item = queue[slot];
+      const slice = item.rows.slice(item.index, item.index + budget);
+      item.index += slice.length;
+      budget -= slice.length;
+      if (slice.length) {
+        const holder = document.createElement("template");
+        holder.innerHTML = slice.join("");
+        item.element.append(...holder.content.children);
+      }
+      if (item.index >= item.rows.length) slot += 1;
+    }
+    if (slot < queue.length) idle(step);
+  };
+  step();
+}
+
+function renderResults(reorder = false) {
   const host = document.querySelector("#game-results");
   if (!host) return;
   const list = filteredGames();
-  host.innerHTML = gridMarkup(list);
+  if (reorder && reorderCards(host, list)) {
+    updateResultsStatus(list);
+    return;
+  }
+  renderGrid(host, list);
+  updateResultsStatus(list);
+}
+
+let renderToken = 0;
+
+const idle = window.requestIdleCallback
+  ? (callback) => window.requestIdleCallback(callback, { timeout: 200 })
+  : (callback) => setTimeout(callback, 1);
+
+const heroPreloaded = new Set();
+
+function preloadHero(id) {
+  if (heroPreloaded.has(id)) return;
+  const game = games.find((entry) => entry.id === id);
+  if (!game || !game.screenshot) return;
+  heroPreloaded.add(id);
+  const link = document.createElement("link");
+  link.rel = "preload";
+  link.as = "image";
+  link.href = assetUrl(game.screenshot.detail);
+  link.setAttribute("imagesrcset", [["compact", 400], ["card", 640], ["detail", 1200]].map(([key, w]) => `${assetUrl(game.screenshot[key])} ${w}w`).join(", "));
+  link.setAttribute("imagesizes", "(max-width: 840px) 100vw, 720px");
+  document.head.appendChild(link);
+}
+
+function preloadCardHero(event) {
+  const link = event.target.closest?.('a[href^="#/game/"]');
+  const id = link?.getAttribute("href")?.replace("#/game/", "");
+  if (id) preloadHero(id);
+}
+
+document.addEventListener("pointerdown", preloadCardHero, { passive: true });
+document.addEventListener("focusin", preloadCardHero);
+
+function renderGrid(host, list) {
+  const token = ++renderToken;
+  if (!list.length) {
+    host.innerHTML = emptyState();
+    return;
+  }
+  const plan = planChunks(list.length, 24, 120);
+  host.innerHTML = gridMarkup(list.slice(0, plan.head), state.route.name !== "game");
+  if (!plan.chunks.length) return;
+  const grid = host.firstElementChild;
+  let next = 0;
+  const step = () => {
+    if (token !== renderToken || !grid.isConnected) return;
+    const [start, end] = plan.chunks[next++];
+    const holder = document.createElement("template");
+    holder.innerHTML = list.slice(start, end).map((game) => gameCard(game, false)).join("");
+    grid.append(...holder.content.children);
+    if (next < plan.chunks.length) idle(step);
+  };
+  idle(step);
+}
+
+function updateResultsStatus(list) {
   const status = document.querySelector("[data-results-status]");
   if (status) status.textContent = countLabel(list.length);
+}
+
+function reorderCards(host, list) {
+  const grid = host.firstElementChild;
+  if (!grid || !grid.classList.contains("game-grid")) return false;
+  const cards = [...grid.children];
+  if (cards.length !== list.length) return false;
+  const byId = new Map(cards.map((card) => [card.querySelector("a.card-open")?.getAttribute("href")?.replace("#/game/", ""), card]));
+  if (byId.has(undefined) || byId.size !== cards.length || !list.every((game) => byId.has(game.id))) return false;
+  grid.append(...list.map((game) => byId.get(game.id)));
+  [...grid.children].forEach((card, index) => {
+    const image = card.querySelector("img");
+    if (!image) return;
+    image.loading = index === 0 ? "eager" : "lazy";
+    if (index === 0) image.setAttribute("fetchpriority", "high");
+    else image.removeAttribute("fetchpriority");
+  });
+  return true;
 }
 
 function countLabel(count) {
@@ -625,7 +737,7 @@ function libraryPage() {
       ${genres.length > 2 ? chipRow(genres) : ""}
 
       <span class="sr-only" data-results-status role="status" aria-live="polite" aria-atomic="true">${countLabel(filtered.length)}</span>
-      <div class="game-results" id="game-results">${gridMarkup(filtered)}</div>
+      <div class="game-results" id="game-results"></div>
     </main>
   `;
 }
@@ -650,8 +762,8 @@ function syncGenreChips() {
   }
 }
 
-function gridMarkup(list) {
-  return list.length ? `<section class="game-grid">${list.map(gameCard).join("")}</section>` : emptyState();
+function gridMarkup(list, prioritizeFirst = true) {
+  return list.length ? `<section class="game-grid">${list.map((game, index) => gameCard(game, prioritizeFirst && index === 0)).join("")}</section>` : emptyState();
 }
 
 function filteredGames() {
@@ -690,12 +802,12 @@ function option(value, label) {
   return `<option value="${escapeAttr(value)}" ${state.sort === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
 }
 
-function gameCard(game) {
+function gameCard(game, first = false) {
   return `
     <article class="game-card surface" style="--accent:${escapeAttr(safeColor(game.accent))}">
       ${statusBadge(game.status)}
       <a class="card-open" href="#/game/${escapeAttr(game.id)}" aria-label="Open ${escapeAttr(game.name)} details">
-        ${thumb(game)}
+        ${thumb(game, false, first)}
       </a>
       <div class="card-body">
         <div class="card-title-row">
@@ -822,10 +934,24 @@ function creatorsPage() {
   `;
 }
 
-function creatorCard(id, creator) {
+function creatorList(id) {
   const created = games.filter((game) => game.creator === id);
   const edited = games.filter((game) => game.editors.includes(id));
   const listed = [...created, ...edited.filter((game) => !created.includes(game))].sort(byGameName);
+  return { created, edited, listed };
+}
+
+function creatorRow(game, id) {
+  return `
+            <a href="#/game/${escapeAttr(game.id)}">
+              <span>${escapeHtml(game.name)}${game.status === "WIP" ? `<small class="inline-wip">WIP</small>` : ""}</span>
+              <small>${game.creator === id ? "Creator" : "Editor"}</small>
+            </a>
+          `;
+}
+
+function creatorCard(id, creator) {
+  const { created, edited, listed } = creatorList(id);
 
   return `
     <article class="creator-card surface">
@@ -841,16 +967,7 @@ function creatorCard(id, creator) {
         <span><strong>${created.length}</strong> created</span>
         <span><strong>${edited.length}</strong> edited</span>
       </div>
-      ${listed.length ? `
-        <div class="creator-games">
-          ${listed.map((game) => `
-            <a href="#/game/${escapeAttr(game.id)}">
-              <span>${escapeHtml(game.name)}${game.status === "WIP" ? `<small class="inline-wip">WIP</small>` : ""}</span>
-              <small>${game.creator === id ? "Creator" : "Editor"}</small>
-            </a>
-          `).join("")}
-        </div>
-      ` : ""}
+      ${listed.length ? `<div class="creator-games" data-creator-games="${escapeAttr(id)}"></div>` : ""}
     </article>
   `;
 }
@@ -859,31 +976,46 @@ function creatorCard(id, creator) {
 // Shared building blocks
 // ---------------------------------------------------------------------------
 
-function thumb(game, big = false) {
+function thumb(game, big = false, first = false) {
   const image = game.screenshot;
   return `
     <div class="thumb ${big ? "big" : ""} ${game.status === "WIP" ? "is-wip" : ""}" style="${accentStyle(game.accent)}">
-      ${image ? screenshotImage(game, image, big) : `<span class="thumb-pattern" aria-hidden="true"></span>`}
+      ${image ? screenshotImage(game, image, big, first) : `<span class="thumb-pattern" aria-hidden="true"></span>`}
       <span class="thumb-tag" aria-hidden="true">${image ? captureLabel(game) : "[ thumbnail ]"}</span>
     </div>
   `;
 }
 
+const captureLabels = new Map();
+
 function captureLabel(game) {
-  const date = game.captured ? new Date(`${game.captured}T00:00:00Z`) : null;
-  if (!date || Number.isNaN(date.getTime())) return "Live capture";
-  return `Captured ${date.toLocaleString("en-US", { month: "short", timeZone: "UTC" })} ${date.getUTCFullYear()}`;
+  const captured = game.captured;
+  if (!captured) return "Live capture";
+  let label = captureLabels.get(captured);
+  if (label === undefined) {
+    const date = new Date(`${captured}T00:00:00Z`);
+    label = Number.isNaN(date.getTime())
+      ? "Live capture"
+      : `Captured ${date.toLocaleString("en-US", { month: "short", timeZone: "UTC" })} ${date.getUTCFullYear()}`;
+    captureLabels.set(captured, label);
+  }
+  return label;
 }
 
-function screenshotImage(game, image, big) {
-  const sizes = big ? "(max-width: 840px) 100vw, 720px" : "(max-width: 520px) 100vw, 360px";
-  const priority = big ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+function screenshotImage(game, image, big, first = false) {
+  const sizes = big ? "(max-width: 840px) 100vw, 720px" : "(max-width: 520px) calc(100vw - 32px), 360px";
+  const priority = big || first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   return `
     <picture>
-      <source type="image/webp" srcset="${escapeAttr(image.card)} 640w, ${escapeAttr(image.detail)} 1200w" sizes="${sizes}" />
-      <img src="${escapeAttr(image.fallback)}" width="1440" height="900" alt="${escapeAttr(`${game.name} screenshot`)}" ${priority} />
+      <source type="image/webp" srcset="${escapeAttr(assetUrl(image.compact))} 400w, ${escapeAttr(assetUrl(image.card))} 640w${big ? "" : `, ${escapeAttr(assetUrl(image.wide))} 800w, ${escapeAttr(assetUrl(image.large))} 1080w`}, ${escapeAttr(assetUrl(image.detail))} 1200w" sizes="${sizes}" />
+      <img src="${escapeAttr(assetUrl(image.fallback))}" width="1440" height="900" alt="${escapeAttr(`${game.name} screenshot`)}" ${priority} />
     </picture>
   `;
+}
+
+function assetUrl(path) {
+  const version = window.__assetVersion;
+  return version ? `${path}?v=${version}` : path;
 }
 
 function playButton(game, label) {

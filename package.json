@@ -6,12 +6,17 @@
   "scripts": {
     "dev": "python3 -m http.server 5173",
     "assets": "node scripts/generate-screenshots.mjs",
-    "check": "node scripts/check-site.mjs"
+    "check": "node scripts/check-site.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests"
   },
   "keywords": [
     "games",
     "portfolio",
     "hub"
   ],
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
 }

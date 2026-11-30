@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { loadDataSync, fromRoot } from "../src/lib/node.mjs";
 import { validateData, SCREENSHOT_CONTRACT } from "../src/lib/data.mjs";
 import { assertImageContract } from "./image-metadata.mjs";
+import { bundleApp, embeddedBundle, dataPayload, embeddedData, cssPayload, embeddedCss, assetVersion } from "./bundle.mjs";
 
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -68,14 +69,90 @@ for (const file of requiredFiles) {
 const html = exists("index.html") ? readText("index.html") : "";
 const js = exists("src/app.js") ? readText("src/app.js") : "";
 
-const linkedCss = [...html.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => linkStylesheet(tag)).filter(Boolean);
-if (!linkedCss.length) fail("index.html does not link any local stylesheets");
-if (linkedCss.join("\n") !== expectedCssFiles.join("\n")) {
-  fail(`index.html stylesheet order mismatch. Expected: ${expectedCssFiles.join(", ")}; found: ${linkedCss.join(", ")}`);
+const embeddedStyle = embeddedCss(html);
+if (embeddedStyle === null) {
+  fail("index.html is missing the stylesheet block (run npm run build)");
+} else if (embeddedStyle !== cssPayload()) {
+  fail("index.html stylesheet block is out of date with css/ (run npm run build)");
 }
 
-for (const snippet of ["First or Eighth", "favicon.svg", "src/app.js", ...linkedCss]) {
+if (/<link\b[^>]*rel="stylesheet"/i.test(html)) {
+  fail("index.html must not link stylesheets; the build inlines them");
+}
+if (/<link\b[^>]*rel="modulepreload"/i.test(html)) {
+  fail("index.html must not modulepreload sources; the build inlines the bundle");
+}
+if (bundleApp().length > 26000) {
+  fail("the app bundle has grown past 26 KB; check the added code before shipping");
+}
+if (cssPayload().length > 27000) {
+  fail("the inlined stylesheet has grown past 27 KB; check the added rules before shipping");
+}
+const fontDir = fromRoot("assets/fonts");
+const fontFiles = new Set([...html.matchAll(/assets\/fonts\/([^?"')]+\.woff2)/g)].map((match) => match[1]));
+const fontBytes = [...fontFiles].reduce((sum, name) => sum + statSync(`${fontDir}/${name}`).size, 0);
+if (fontBytes > 22000) {
+  fail(`the webfont payload is ${fontBytes} bytes; re-subset before shipping`);
+}
+if (!html.includes(`href="assets/fonts/space-grotesk-2.woff2?v=${assetVersion()}"`)) {
+  fail("the font preload must carry the current asset version or the font loads twice");
+}
+
+const homeAt = html.indexOf("<!--app:homepreload:start-->");
+const dataAt = html.indexOf("<!--app:data:start-->");
+if (homeAt === -1 || homeAt > dataAt) {
+  fail("the home preload must come before the data block so the image starts earlier");
+}
+if (!html.includes(`assets/twenty-five-detail.webp?v=${assetVersion()}`)) {
+  fail("the home preload must carry the current asset version");
+}
+if (loadDataSync().games[0].id !== "twenty-five") {
+  fail("the home preload hardcodes twenty-five; the first game must stay first");
+}
+const preloadAt = html.indexOf("const deepLink");
+const shotList = `,${loadDataSync().games.filter((game) => game.screenshot).map((game) => game.id).join(",")},`;
+if (dataAt === -1) {
+  fail("index.html is missing the embedded data block");
+} else if (preloadAt === -1) {
+  fail("the deep-link preload is missing");
+} else if (preloadAt > dataAt) {
+  fail("the deep-link preload must come before the data block so the image starts earlier");
+} else if (!html.includes(`"${shotList}".includes("," + deepLink[1] + ",")`)) {
+  fail("the deep-link preload id list is out of date with the data");
+} else if (!html.includes('backdrop.setAttribute("imagesizes", "(max-width: 520px) calc(100vw - 32px), 360px")')) {
+  fail("the deep-link backdrop preload must use the library card sizes");
+} else if (!html.includes(`?v=${assetVersion()}`)) {
+  fail("the deep-link preload must carry the current asset version");
+}
+
+for (const snippet of ["First or Eighth", "favicon.svg"]) {
   if (!html.includes(snippet)) fail(`index.html does not include ${snippet}`);
+}
+
+const embedded = embeddedBundle(html);
+if (embedded === null) {
+  fail("index.html is missing the app bundle markers (run npm run build)");
+} else if (embedded !== `<script>${bundleApp()}</script>`) {
+  fail("index.html app bundle is out of date with src/ (run npm run build)");
+}
+
+const embeddedYaml = embeddedData(html);
+if (embeddedYaml === null) {
+  fail("index.html is missing the app data markers (run npm run build)");
+} else if (embeddedYaml !== dataPayload()) {
+  fail("index.html embedded data is out of date with data/ (run npm run build)");
+}
+
+const covered = new Set(JSON.parse(readText("scripts/font-coverage.json")).codepoints);
+for (const file of ["index.html", "src/app.js", "src/data.mjs", "src/lib/data.mjs", "data/games.yaml", "data/creators.yaml"]) {
+  for (const char of readText(file)) {
+    const point = char.codePointAt(0);
+    if (point < 32 || point === 127) continue;
+    if (!covered.has(point)) {
+      fail(`${file} uses "${char}" (U+${point.toString(16).toUpperCase().padStart(4, "0")}), which the subset mono webfont does not cover; re-subset assets/fonts/jetbrains-mono-5.woff2 and refresh scripts/font-coverage.json`);
+      break;
+    }
+  }
 }
 
 if (html.includes('href="data:,"')) fail("index.html still suppresses the favicon with href=\"data:,\"");
@@ -86,7 +163,7 @@ for (const snippet of ['rel="canonical"', 'property="og:url"', 'property="og:ima
 
 // --- CSS contracts ------------------------------------------------------------
 
-const css = linkedCss.filter(exists).map(readText).join("\n");
+const css = expectedCssFiles.map(readText).join("\n");
 
 for (const rule of [
   "@media (max-width: 840px)",
@@ -127,6 +204,17 @@ if (exists("assets")) {
     if (name.startsWith("shot-")) fail(`Legacy screenshot name should be renamed to its game id: assets/${name}`);
     if (name.startsWith("thumb-") && name.endsWith(".svg")) fail(`Unused thumbnail artifact should not be checked in: assets/${name}`);
   }
+  const referenced = html;
+  const orphans = [];
+  const walk = (dir, prefix) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const rel = `${prefix}/${entry.name}`;
+      if (entry.isDirectory()) walk(`${dir}/${entry.name}`, rel);
+      else if (!referenced.includes(rel)) orphans.push(rel);
+    }
+  };
+  walk(fromRoot("assets"), "assets");
+  for (const rel of orphans) fail(`unreferenced asset: ${rel}; remove it before shipping`);
 }
 
 // --- Report -------------------------------------------------------------------

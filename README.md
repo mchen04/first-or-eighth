@@ -28,11 +28,16 @@ Everything the hub shows comes from two hand-editable YAML files:
 - [`data/creators.yaml`](data/creators.yaml) — the builders.
 - [`data/games.yaml`](data/games.yaml) — the games and tools.
 
-There is no build step and no generated copy of the data. The browser fetches
-the YAML at runtime, and the Node checks read the very same files, so what ships
-and what is verified can never drift. Both go through one small dependency-free
-parser in [`src/lib/yaml.mjs`](src/lib/yaml.mjs) and one normalize/validate
-layer in [`src/lib/data.mjs`](src/lib/data.mjs).
+The YAML stays canonical: `npm run build` normalizes it in Node and embeds the
+result in `index.html`, and `npm run check` fails when the embedded copy drifts
+from `data/`. The browser validates that data with the shared layer in
+[`src/lib/data.mjs`](src/lib/data.mjs); the Node side reads the YAML through the
+same parser in [`src/lib/yaml.mjs`](src/lib/yaml.mjs).
+
+The app module is bundled into `index.html` so the first paint does not wait on
+the module graph, and the stylesheet files are inlined in document order for the
+same reason. After editing anything under `src/` or `css/`, run `npm run build`;
+`npm run check` fails until the embedded blocks match the sources.
 
 ### Add a builder
 
@@ -85,6 +90,7 @@ capture sets `screenshot: false` and uses the striped placeholder.
 This is a dependency-light static site.
 
 ```sh
+npm run build
 npm run dev
 ```
 

@@ -4,7 +4,9 @@
 
 The hub is a dependency-light static site at the repository root. Global tokens
 live in `styles.css`; shell, shared primitives, library/card, detail-overlay,
-creator, and responsive rules are split into focused files under `css/`.
+creator, and responsive rules are split into focused files under `css/`. The
+build inlines them into `index.html` in that order, so the browser makes no
+stylesheet requests.
 
 ## Architecture
 
@@ -24,9 +26,12 @@ scripts/
   image-metadata.mjs
 ```
 
-The YAML files are the **single canonical source**. The browser fetches them at
-runtime (no build step) and the Node scripts read the same files through the
-same parser and data layer, so the rendered site and the checks cannot drift.
+The YAML files are the **single canonical source**. `npm run build` normalizes
+them in Node and embeds the result in `index.html`; the browser validates and uses
+that data directly, and the Node checks read the same files through the same
+parser and data layer, so the rendered site and the checks cannot drift. The entry
+module is bundled into `index.html` by the same build; `npm run check` fails when
+either embedded block no longer matches its source.
 
 ## Relevant Design Aspects Implemented
 

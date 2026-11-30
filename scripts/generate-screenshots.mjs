@@ -53,7 +53,7 @@ function generateSet(game, workspace) {
     const resized = join(workspace, `${game.id}-${kind}.png`);
 
     run("sips", ["-z", String(height), String(width), source, "--out", resized], `resize ${game.name} ${kind}`);
-    run("cwebp", ["-quiet", "-q", "82", resized, "-o", target], `encode ${game.name} ${kind}`);
+    run("cwebp", ["-quiet", "-q", "70", resized, "-o", target], `encode ${game.name} ${kind}`);
   }
 }
 
