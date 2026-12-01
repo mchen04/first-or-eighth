@@ -3,6 +3,7 @@
 First or Eighth is a responsive hub for the friend group's games and the shared
 practical tools we actually use:
 
+- Feedback (pinned): live at <https://mchen-feedback.vercel.app/> / private source
 - 25 Words or Less: live at <https://25-words-or-less.vercel.app/> / source at <https://github.com/matthewh8/25-words-or-less>
 - Better 82-0 Multiplayer: live at <https://82-0-orpin.vercel.app/> / source at <https://github.com/mchen04/better-82-0-multiplayer>
 - Build a Bucket: live at <https://build-a-bucket.vercel.app/> / source at <https://github.com/mchen04/build-a-bucket>
@@ -64,6 +65,8 @@ capture sets `screenshot: false` and uses the striped placeholder.
 - `id` — required. URL slug (`#/game/<id>`) and screenshot base name. Lowercase
   letters, numbers, and dashes.
 - `name` — required. Display name.
+- `pinned` — optional. `true` keeps the entry first in every sort and adds a
+  "Pinned" badge. Defaults to `false`.
 - `kind` — optional. `game` (default) or `tool`. Tools use "Open" wherever games
   say "Play", including card and detail buttons and their aria labels.
 - `status` — required. `Live` or `WIP`.
@@ -106,8 +109,8 @@ npm run check
 
 ## Credits
 
-- Michael created Better 82-0 Multiplayer, Build a Bucket, Felt, Hark, LoLdle,
-  Neon Royale, Poker Banker, and SplitWisest.
+- Michael created Better 82-0 Multiplayer, Build a Bucket, Feedback, Felt, Hark,
+  LoLdle, Neon Royale, Poker Banker, and SplitWisest.
 - Jeremy created Ding, Heardle, Pancake, and Valence.
 - Matthew created 25 Words or Less.
 - Michael edited 25 Words or Less, Ding, Pancake, and Valence.
@@ -116,8 +119,8 @@ npm run check
 
 ## Design Notes
 
-Entries stay in an equal alphabetical list, each card exposes its play/open and
-source links, and opening a card raises a deep-linkable detail overlay
+Entries stay in an equal alphabetical list after any pinned entries, each card
+exposes its play/open and source links, and opening a card raises a deep-linkable detail overlay
 (`#/game/<id>`) tuned so the capture, title, tagline, tags, builders, and action
 bar stay in view without scrolling across mobile portrait, mobile landscape,
 tablet, and desktop. Temporary review screenshots and browser artifacts belong

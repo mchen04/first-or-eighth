@@ -71,3 +71,10 @@ test("ids are lowercase slugs and genres come from the known list", () => {
   assert.ok(errorsFor({ id: "Bad Id" }).some((e) => e.includes("lowercase letters")));
   assert.ok(errorsFor({ genre: "Puzzle" }).some((e) => e.includes("unknown genre")));
 });
+
+test("pinned is a boolean that defaults to false", () => {
+  assert.equal(buildData(creators, [game({})]).games[0].pinned, false);
+  assert.equal(buildData(creators, [game({ pinned: true })]).games[0].pinned, true);
+  assert.deepEqual(errorsFor({ pinned: true }), []);
+  assert.deepEqual(errorsFor({ pinned: "yes" }), ['X pinned must be true or false: got "yes"']);
+});

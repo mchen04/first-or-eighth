@@ -56,6 +56,7 @@ function normalizeGames(raw) {
       id: game?.id,
       name: text(game?.name),
       kind: text(game?.kind) ?? "game",
+      pinned: game?.pinned === true,
       status: game?.status,
       url: game?.url ?? "",
       sourceUrl: game?.source,
@@ -73,6 +74,9 @@ function normalizeGames(raw) {
     };
     // Surface a hand-edit that wrote editors as something other than a list, so
     // validation can report it instead of the app silently treating it as none.
+    if (game?.pinned != null && typeof game.pinned !== "boolean") {
+      normalized.pinnedInvalid = game.pinned;
+    }
     if (editorsValue != null && !Array.isArray(editorsValue)) {
       normalized.editorsInvalid = editorsValue;
     }
@@ -124,6 +128,7 @@ export function validateData({ creators, games }) {
     seenIds.add(game.id);
 
     if (!KINDS.includes(game.kind)) errors.push(`${label} has an unknown kind: ${game.kind}`);
+    if (game.pinnedInvalid !== undefined) errors.push(`${label} pinned must be true or false: got ${JSON.stringify(game.pinnedInvalid)}`);
     if (!STATUSES.includes(game.status)) errors.push(`${label} has an unknown status: ${game.status}`);
     if (!GENRES.includes(game.genre)) errors.push(`${label} has an unknown genre: ${game.genre} (expected one of ${GENRES.join(", ")})`);
     if (!creatorIds.has(game.creator)) errors.push(`${label} references an unknown creator: ${game.creator}`);
