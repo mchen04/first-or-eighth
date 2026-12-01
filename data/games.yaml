@@ -273,7 +273,7 @@
     for a session. It works offline. It records money; it never moves money.
 
 - id: splitwisest
-  name: SplitWisest
+  name: Splitsies
   kind: tool
   status: Live
   url: https://splitwisest-kappa.vercel.app/
@@ -282,14 +282,15 @@
   editors: [matthew]
   genre: Tools
   added: 2026-06-11
-  captured: 2026-11-13
+  captured: 2026-12-01
   accent: "#1b6e5a"
   tagline: Split shared expenses and see who owes who.
   description: >
-    SplitWisest is a shared-expense tracker for friends, with flexible splits,
-    multiple currencies, custom non-money units, recurring expenses, group
-    balances, debt simplification, offline settlement records, and contextual
-    chat.
+    Splitsies is a shared-expense tracker for friends. Groups get five split
+    methods, multiple currencies, custom non-money units, recurring expenses,
+    receipts, chat, and debt simplification. Friend balances, an activity feed,
+    an inbox, and CSV export round it out. It records payments made outside the
+    app; it never moves money or connects to banks.
 
 - id: valence
   name: Valence

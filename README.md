@@ -15,7 +15,7 @@ practical tools we actually use:
 - Neon Royale: live at <https://casino-topaz-gamma.vercel.app/> / source at <https://github.com/mchen04/neon-royale-casino>
 - Pancake: live at <https://pancakedynasty.vercel.app/> / source at <https://github.com/jormyy/pancake>
 - Poker Banker: live at <https://poker-banker.vercel.app/> / source at <https://github.com/mchen04/poker-banker>
-- SplitWisest: live at <https://splitwisest-kappa.vercel.app/> / source at <https://github.com/mchen04/splitwisest>
+- Splitsies (formerly SplitWisest): live at <https://splitwisest-kappa.vercel.app/> / source at <https://github.com/mchen04/splitwisest>
 - Valence: live at <https://valence1.vercel.app/> / source at <https://github.com/jormyy/valence>
 
 The visual direction is a neon dark shelf with equal-weight cards, a mobile
@@ -110,11 +110,11 @@ npm run check
 ## Credits
 
 - Michael created Better 82-0 Multiplayer, Build a Bucket, Feedback, Felt, Hark,
-  LoLdle, Neon Royale, Poker Banker, and SplitWisest.
+  LoLdle, Neon Royale, Poker Banker, and Splitsies.
 - Jeremy created Ding, Heardle, Pancake, and Valence.
 - Matthew created 25 Words or Less.
 - Michael edited 25 Words or Less, Ding, Pancake, and Valence.
-- Matthew edited Felt and SplitWisest.
+- Matthew edited Felt and Splitsies.
 - Jeremy edited Neon Royale.
 
 ## Design Notes
