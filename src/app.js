@@ -773,7 +773,8 @@ function filteredGames() {
     if (!query) return true;
     return searchText(game).includes(query);
   });
-  return [...list].sort(sorters[state.sort] ?? sorters.az);
+  const sorter = sorters[state.sort] ?? sorters.az;
+  return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || sorter(a, b));
 }
 
 function searchText(game) {
@@ -804,8 +805,9 @@ function option(value, label) {
 
 function gameCard(game, first = false) {
   return `
-    <article class="game-card surface" style="--accent:${escapeAttr(safeColor(game.accent))}">
+    <article class="game-card surface${game.pinned ? " is-pinned" : ""}" style="--accent:${escapeAttr(safeColor(game.accent))}">
       ${statusBadge(game.status)}
+      ${game.pinned ? `<span class="pin-badge">Pinned</span>` : ""}
       <a class="card-open" href="#/game/${escapeAttr(game.id)}" aria-label="Open ${escapeAttr(game.name)} details">
         ${thumb(game, false, first)}
       </a>
@@ -874,6 +876,7 @@ function detailOverlay(game) {
             <h1 class="detail-title" id="detail-title">${escapeHtml(game.name)}</h1>
             <p class="detail-tagline">${escapeHtml(game.tagline)}</p>
             <div class="detail-tags">
+              ${game.pinned ? `<span class="tag">Pinned</span>` : ""}
               <span class="tag">${escapeHtml(game.genre)}</span>
               <span class="tag">${escapeHtml(game.year)}</span>
             </div>

@@ -15,6 +15,8 @@
 #               (assets/<id>.png, assets/<id>-card.webp, assets/<id>-detail.webp).
 #               Lowercase letters, numbers, and dashes.
 #   name        Required. Display name.
+#   pinned      Optional. true keeps the entry first in every sort and adds a
+#               "Pinned" badge. Defaults to false.
 #   kind        Optional. "game" (default) or "tool". Tools say "Open" where
 #               games say "Play".
 #   status      Required. "Live" or "WIP".
@@ -36,6 +38,27 @@
 #   description Required. A paragraph. The `>` folds wrapped lines into one.
 #   screenshot  Optional. Set to false for entries with no capture (uses the
 #               striped placeholder). Defaults to true (derived from id).
+
+- id: feedback
+  name: Feedback
+  kind: tool
+  pinned: true
+  status: Live
+  url: https://mchen-feedback.vercel.app/
+  source: private
+  creator: michael
+  editors: []
+  genre: Tools
+  added: 2026-12-01
+  captured: 2026-12-01
+  accent: "#5b4bff"
+  tagline: Report bugs and ideas for any app here.
+  description: >
+    Feedback is the public board for every app on First or Eighth. Pick an
+    app, post a bug or an idea with screenshots, and follow its thread as it
+    moves from new to scoping, in progress, and done. There are no accounts:
+    you type a name once, and "Mine" finds your posts again. The app list comes
+    straight from this hub, so a new entry here gets its own board.
 
 - id: twenty-five
   name: 25 Words or Less

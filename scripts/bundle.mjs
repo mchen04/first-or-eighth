@@ -68,7 +68,7 @@ export function versionHtml(html, version) {
 }
 
 function libraryFirst(games) {
-  return [...games].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))[0];
+  return [...games].sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.name.localeCompare(b.name, undefined, { numeric: true }))[0];
 }
 
 function cardSrcset(base, version) {
