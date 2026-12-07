@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "First or Eighth game hub.",
+  "bin": {
+    "foe": "./bin/foe.mjs"
+  },
   "scripts": {
     "dev": "python3 -m http.server 5173",
     "assets": "node scripts/generate-screenshots.mjs",
