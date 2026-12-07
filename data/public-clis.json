@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "clis": [
+    {
+      "id": "first-or-eighth",
+      "name": "First or Eighth",
+      "access": "public-read-only",
+      "hasPublicCli": true,
+      "cli": "foe",
+      "summary": "Public read-only hub catalog and CLI registry for First or Eighth apps.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [
+        {
+          "usage": "foe apps [--json]",
+          "description": "List all First or Eighth apps with live URLs, public repos, taglines, and CLI status."
+        },
+        {
+          "usage": "foe cli list [--json]",
+          "description": "List every app entry in the public CLI and API registry."
+        },
+        {
+          "usage": "foe cli help <app>",
+          "description": "Show usage, commands, endpoints, and examples for an app's public CLI."
+        },
+        {
+          "usage": "foe feedback tickets [--author <name>] [--status <status>] [--stats] [--json]",
+          "description": "Query public Feedback board tickets without authentication."
+        }
+      ],
+      "examples": [
+        "foe apps",
+        "foe apps --json",
+        "foe cli list",
+        "foe cli help feedback"
+      ]
+    },
+    {
+      "id": "feedback",
+      "name": "Feedback",
+      "access": "public-read-only",
+      "hasPublicCli": true,
+      "cli": "foe feedback",
+      "summary": "Unauthenticated read-only queries against the public Feedback board API.",
+      "apiBaseUrl": "https://mchen-feedback.vercel.app",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/posts",
+          "description": "List public feedback tickets with optional status, project, q, limit, and cursor query parameters."
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/projects",
+          "description": "List available feedback board projects."
+        }
+      ],
+      "commands": [
+        {
+          "usage": "foe feedback tickets [--author <name>] [--status <status>] [--stats] [--json]",
+          "description": "List public tickets, filter by author or status (new, scoping, in_progress, done), or show per-author counts."
+        }
+      ],
+      "examples": [
+        "foe feedback tickets",
+        "foe feedback tickets --status new",
+        "foe feedback tickets --author tianna --json",
+        "foe feedback tickets --stats"
+      ]
+    },
+    {
+      "id": "twenty-five",
+      "name": "25 Words or Less",
+      "access": "client-only",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Local same-screen party game with no public API or CLI.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "better-82-0",
+      "name": "Better 82-0 Multiplayer",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Private multiplayer lobbies with room-scoped sessions; no public read-only API.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "build-a-bucket",
+      "name": "Build a Bucket",
+      "access": "client-only",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Browser-first basketball drafting game with invite-link leagues; no public read-only CLI.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "ding",
+      "name": "Ding",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Room-scoped collaborative poker-ranking sessions; no public read-only API.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "felt",
+      "name": "Felt",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Private room-scoped poker tables; no public read-only API.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "heardle",
+      "name": "Heardle",
+      "access": "client-only",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Browser music guessing game; no public read-only CLI.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "loldle",
+      "name": "LoLdle",
+      "access": "client-only",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Browser League of Legends champion guessing game; no public read-only API.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "neon-royale",
+      "name": "Neon Royale",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Browser play-money casino with account-backed wallets; no public read-only CLI.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "hark",
+      "name": "Hark",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Private audiobook library and cross-device sync PWA; no public read-only API.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "pancake",
+      "name": "Pancake",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Private dynasty fantasy basketball league app; requires league authentication.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "poker-banker",
+      "name": "Poker Banker",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Home poker bookkeeping PWA with per-session viewer links; no public index API.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "splitwisest",
+      "name": "Splitsies",
+      "access": "private-auth",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Private shared-expense tracker; requires account authentication.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    },
+    {
+      "id": "valence",
+      "name": "Valence",
+      "access": "client-only",
+      "hasPublicCli": false,
+      "cli": null,
+      "summary": "Live sports scoreboard aggregating external feeds; no public read-only CLI.",
+      "apiBaseUrl": null,
+      "endpoints": [],
+      "commands": [],
+      "examples": []
+    }
+  ]
+}
