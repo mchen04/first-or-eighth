@@ -179,14 +179,56 @@
     {
       "id": "pancake",
       "name": "Pancake",
-      "access": "private-auth",
-      "hasPublicCli": false,
-      "cli": null,
-      "summary": "Private dynasty fantasy basketball league app; requires league authentication.",
-      "apiBaseUrl": null,
+      "access": "public-read-only",
+      "hasPublicCli": true,
+      "cli": "pancake",
+      "summary": "Anonymous read-only CLI for public league data: leagues, teams, rosters, standings, matchups, scores, stats, projections, drafts, picks, completed trades and transactions. Run node packages/pancake-cli/bin/pancake.mjs from the Pancake repo, or install it with npm install -g ./packages/pancake-cli.",
+      "apiBaseUrl": "https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api",
       "endpoints": [],
-      "commands": [],
-      "examples": []
+      "commands": [
+        {
+          "usage": "pancake leagues [--json]",
+          "description": "List public leagues and their ids."
+        },
+        {
+          "usage": "pancake teams --league <id> [--json]",
+          "description": "List teams in a league."
+        },
+        {
+          "usage": "pancake standings --league <id> [--season <season>] [--json]",
+          "description": "Show league standings."
+        },
+        {
+          "usage": "pancake matchups --league <id> [--week <week>] [--json]",
+          "description": "Show matchups and results."
+        },
+        {
+          "usage": "pancake rosters --league <id> [--team <id>] [--json]",
+          "description": "Show team rosters."
+        },
+        {
+          "usage": "pancake trades --league <id> [--json]",
+          "description": "List completed trades."
+        },
+        {
+          "usage": "pancake trade-assets --league <id> --trade <id> [--json]",
+          "description": "Show players and picks in one trade."
+        },
+        {
+          "usage": "pancake player-stats|projections|free-agents|transactions|drafts|picks --league <id>",
+          "description": "Read stats, projections, free agents, moves, drafts and picks."
+        },
+        {
+          "usage": "pancake describe",
+          "description": "Show every command, filter, schema and exit code."
+        }
+      ],
+      "examples": [
+        "pancake leagues --json",
+        "pancake standings --league <id> --json",
+        "pancake trades --league <id>",
+        "pancake free-agents --league <id> --query Jokic"
+      ]
     },
     {
       "id": "poker-banker",
