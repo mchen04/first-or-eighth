@@ -105,9 +105,11 @@ test("data/public-clis.json describes the Pancake public CLI and API exactly", a
   assert.equal(pancake.cli, "pancake");
   assert.equal(pancake.apiBaseUrl, "https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api");
   assert.ok(pancake.summary.includes("Anonymous read-only"));
-  assert.ok(pancake.summary.includes("Lineups"));
+  assert.ok(/lineups/i.test(pancake.summary));
   assert.ok(pancake.summary.includes("waiver claims"));
   assert.ok(pancake.summary.includes("pending or unexecuted trades"));
+  assert.ok(pancake.summary.includes("budget-transfer amounts"));
+  assert.ok(pancake.summary.includes("Completed auction sale prices are public"));
 
   assert.equal(PANCAKE_RESOURCES.length, 36);
   for (const resource of PANCAKE_RESOURCES) {
@@ -142,6 +144,17 @@ test("data/public-clis.json describes the Pancake public CLI and API exactly", a
   assert.equal(pancake.endpoints.filter((ep) => ep.path === "/public/web/<resource>").length, 1);
   assert.equal(new Set(pancake.endpoints.map((ep) => ep.path)).size, pancake.endpoints.length);
   assert.equal(pancake.endpoints.length, 38);
+
+  const tradeTerms = pancake.endpoints.find((ep) => ep.path === "/public/v2/trade-terms");
+  assert.ok(!/faab/i.test(JSON.stringify(tradeTerms)), "trade-terms must not mention FAAB amounts");
+  assert.ok(tradeTerms.description.includes("sort (id, leagueId, tradeId, seasonYear, completedAt, fromTeamId, fromTeamName, toTeamId, toTeamName, side, kind, playerId, playerName, pickId, pickSeasonYear, pickRound, toIR, toTaxi)"));
+  const tradeTermsCommand = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake trade-terms "));
+  assert.ok(!/faab/i.test(JSON.stringify(tradeTermsCommand)));
+
+  const nbaGames = pancake.endpoints.find((ep) => ep.path === "/public/v2/nba-games");
+  assert.ok(nbaGames.description.includes("date filter must be a real calendar date"));
+  const nbaGamesCommand = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake nba-games "));
+  assert.ok(nbaGamesCommand.usage.includes("[--date <yyyy-mm-dd>]"));
 
   assert.ok(pancake.examples.length >= 10);
   assert.ok(pancake.examples.some((example) => example.includes("--team <team-id>")));

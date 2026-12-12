@@ -182,7 +182,7 @@
       "access": "public-read-only",
       "hasPublicCli": true,
       "cli": "pancake",
-      "summary": "Anonymous read-only CLI and JSON API for every non-deleted Pancake league: leagues, teams, rosters, standings, matchups, scores, schedule, player stats and games, projections, drafts, picks, completed trades and transactions, plus league history, playoffs, dynasty rankings, and pick values. Lineups, waiver claims and bids, pending or unexecuted trades, and personal data stay private. Requires Node 22 or later; install with npm install -g ./packages/pancake-cli from the Pancake repo, or run node packages/pancake-cli/bin/pancake.mjs.",
+      "summary": "Anonymous read-only CLI and JSON API for every non-deleted Pancake league: leagues, teams, rosters, standings, matchups, scores, schedule, player stats and games, projections, drafts, picks, completed trades and transactions, plus league history, playoffs, dynasty rankings, and pick values. Completed auction sale prices are public; lineups, waiver claims and bids, pending or unexecuted trades, budget-transfer amounts, and personal data stay private. Requires Node 22 or later; install with npm install -g ./packages/pancake-cli from the Pancake repo, or run node packages/pancake-cli/bin/pancake.mjs.",
       "apiBaseUrl": "https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api",
       "endpoints": [
         {
@@ -288,7 +288,7 @@
         {
           "method": "GET",
           "path": "/public/v2/nba-games",
-          "description": "Show NBA games and scores. Query parameters: season, week, date, query, limit, cursor, sort (id, leagueId, nbaGameId, seasonYear, weekNumber, gameDate, gameTime, startedAt, endedAt, status, statusText, homeTeam, awayTeam, homeScore, awayScore), direction."
+          "description": "Show NBA games and scores. The date filter must be a real calendar date. Query parameters: season, week, date, query, limit, cursor, sort (id, leagueId, nbaGameId, seasonYear, weekNumber, gameDate, gameTime, startedAt, endedAt, status, statusText, homeTeam, awayTeam, homeScore, awayScore), direction."
         },
         {
           "method": "GET",
@@ -358,7 +358,7 @@
         {
           "method": "GET",
           "path": "/public/v2/trade-terms",
-          "description": "Show per-team terms of completed trades, including FAAB. Query parameters: trade, team, season, limit, cursor, sort (id, leagueId, tradeId, seasonYear, completedAt, fromTeamId, fromTeamName, toTeamId, toTeamName, side, playerId, playerName, pickId, pickSeasonYear, pickRound, faabAmount, toIR, toTaxi), direction."
+          "description": "Show per-team terms of completed trades. Query parameters: trade, team, season, limit, cursor, sort (id, leagueId, tradeId, seasonYear, completedAt, fromTeamId, fromTeamName, toTeamId, toTeamName, side, kind, playerId, playerName, pickId, pickSeasonYear, pickRound, toIR, toTaxi), direction."
         },
         {
           "method": "GET",
@@ -459,7 +459,7 @@
         },
         {
           "usage": "pancake nba-games --league <league-id> [--season <year>] [--week <week>] [--date <yyyy-mm-dd>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
-          "description": "Show NBA games and scores."
+          "description": "Show NBA games and scores. The date filter must be a real calendar date."
         },
         {
           "usage": "pancake player-season-totals --league <league-id> [--player <player-id>] [--season <year>] [--query <text>] [--position <position>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
@@ -515,7 +515,7 @@
         },
         {
           "usage": "pancake trade-terms --league <league-id> [--trade <trade-id>] [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
-          "description": "Show per-team terms of completed trades, including FAAB."
+          "description": "Show per-team terms of completed trades."
         },
         {
           "usage": "pancake rookie-prospects --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
@@ -523,7 +523,7 @@
         },
         {
           "usage": "pancake <resource> [--no-cache] [--cache-dir <dir>] [--api-url <url>]",
-          "description": "Every data command also accepts --no-cache, --cache-dir (default ~/.cache/pancake), and --api-url (default https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api, or PANCAKE_API_URL). Output is JSON when stdout is redirected; --json and --text force a format. --help prints the description and --version prints 2.0.0. Exit codes: 0 success, 2 usage, 4 unavailable, 5 rate limit, 6 transport, 7 server or schema."
+          "description": "Every data command also accepts --no-cache, --cache-dir (default ~/.cache/pancake), and --api-url (default https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api, or PANCAKE_API_URL). --date takes a real calendar date in YYYY-MM-DD form; impossible dates fail with exit code 2. Output is JSON when stdout is redirected; --json and --text force a format. --help prints the description and --version prints 2.0.0. Exit codes: 0 success, 2 usage, 4 unavailable, 5 rate limit, 6 transport, 7 server or schema."
         },
         {
           "usage": "pancake describe [resource]",
