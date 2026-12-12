@@ -87,6 +87,84 @@ test("foe cli help prints usage for known apps and fails on unknown apps", async
   assert.ok(missingRes.stderr.includes("Usage: foe cli help <app>"));
 });
 
+const PANCAKE_RESOURCES = [
+  "leagues", "league", "seasons", "teams", "players", "free-agents", "rosters", "standings",
+  "matchups", "scores", "schedule", "player-stats", "projections", "drafts", "draft-results",
+  "picks", "trades", "trade-assets", "transactions", "player-games", "nba-games",
+  "player-season-totals", "player-windows", "weekly-standings", "weeks", "league-history",
+  "playoff-bracket", "playoff-seeds", "season-settings", "dynasty-rankings",
+  "dynasty-pick-values", "pick-values", "draft-order", "draft-swaps", "trade-terms",
+  "rookie-prospects"
+];
+
+test("data/public-clis.json describes the Pancake public CLI and API exactly", async () => {
+  const registry = loadPublicClisSync();
+  const pancake = registry.clis.find((entry) => entry.id === "pancake");
+  assert.ok(pancake);
+  assert.equal(pancake.access, "public-read-only");
+  assert.equal(pancake.cli, "pancake");
+  assert.equal(pancake.apiBaseUrl, "https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api");
+  assert.ok(pancake.summary.includes("Anonymous read-only"));
+  assert.ok(pancake.summary.includes("Lineups"));
+  assert.ok(pancake.summary.includes("waiver claims"));
+  assert.ok(pancake.summary.includes("pending or unexecuted trades"));
+
+  assert.equal(PANCAKE_RESOURCES.length, 36);
+  for (const resource of PANCAKE_RESOURCES) {
+    const command = pancake.commands.find((cmd) => cmd.usage.startsWith(`pancake ${resource} `));
+    assert.ok(command, `Missing pancake ${resource} command`);
+    if (resource === "leagues") {
+      assert.equal(command.usage, "pancake leagues [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]");
+    } else if (resource === "rosters") {
+      assert.ok(command.usage.startsWith("pancake rosters --league <league-id> --team <team-id> "));
+      assert.ok(!command.usage.includes("[--team"));
+    } else {
+      assert.ok(command.usage.startsWith(`pancake ${resource} --league <league-id> `), `pancake ${resource} must require --league`);
+      assert.ok(!command.usage.includes("[--league"));
+    }
+  }
+
+  const rosters = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake rosters "));
+  assert.ok(rosters.usage.includes("--league <league-id> --team <team-id>"));
+
+  const describe = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake describe"));
+  assert.equal(describe.usage, "pancake describe [resource]");
+  const explain = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake explain "));
+  assert.equal(explain.usage, "pancake explain <resource|resource.field>");
+
+  for (const resource of PANCAKE_RESOURCES) {
+    const endpoint = pancake.endpoints.find((ep) => ep.path === `/public/v2/${resource}`);
+    assert.ok(endpoint, `Missing /public/v2/${resource} endpoint`);
+    assert.equal(endpoint.method, "GET");
+    assert.ok(endpoint.description.length > 0);
+  }
+  assert.equal(pancake.endpoints.filter((ep) => ep.path === "/public/web").length, 1);
+  assert.equal(pancake.endpoints.filter((ep) => ep.path === "/public/web/<resource>").length, 1);
+  assert.equal(new Set(pancake.endpoints.map((ep) => ep.path)).size, pancake.endpoints.length);
+  assert.equal(pancake.endpoints.length, 38);
+
+  assert.ok(pancake.examples.length >= 10);
+  assert.ok(pancake.examples.some((example) => example.includes("--team <team-id>")));
+  assert.ok(pancake.examples.some((example) => example.includes("--days 7")));
+  assert.ok(pancake.examples.some((example) => example.includes("explain trades.completedAt")));
+  const uuid = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
+  for (const example of pancake.examples) {
+    assert.ok(!uuid.test(example), `Example contains a real id: ${example}`);
+  }
+
+  const helpRes = await runCli(["cli", "help", "pancake"]);
+  assert.equal(helpRes.exitCode, 0);
+  assert.ok(helpRes.stdout.includes(`API Base: ${pancake.apiBaseUrl}`));
+  for (const resource of PANCAKE_RESOURCES) {
+    assert.ok(helpRes.stdout.includes(`GET /public/v2/${resource} `), `help missing /public/v2/${resource}`);
+    assert.ok(helpRes.stdout.includes(`pancake ${resource} `), `help missing pancake ${resource}`);
+  }
+  assert.ok(helpRes.stdout.includes("GET /public/web —"));
+  assert.ok(helpRes.stdout.includes("GET /public/web/<resource> —"));
+  assert.ok(helpRes.stdout.includes("pancake describe [resource]"));
+  assert.ok(helpRes.stdout.includes("pancake explain <resource|resource.field>"));
+});
+
 test("foe feedback tickets paginates, enforces unauthenticated GET, filters, and computes stats", async () => {
   const calls = [];
   const pages = [

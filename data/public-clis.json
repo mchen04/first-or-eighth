@@ -182,52 +182,371 @@
       "access": "public-read-only",
       "hasPublicCli": true,
       "cli": "pancake",
-      "summary": "Anonymous read-only CLI for public league data: leagues, teams, rosters, standings, matchups, scores, stats, projections, drafts, picks, completed trades and transactions. Run node packages/pancake-cli/bin/pancake.mjs from the Pancake repo, or install it with npm install -g ./packages/pancake-cli.",
+      "summary": "Anonymous read-only CLI and JSON API for every non-deleted Pancake league: leagues, teams, rosters, standings, matchups, scores, schedule, player stats and games, projections, drafts, picks, completed trades and transactions, plus league history, playoffs, dynasty rankings, and pick values. Lineups, waiver claims and bids, pending or unexecuted trades, and personal data stay private. Requires Node 22 or later; install with npm install -g ./packages/pancake-cli from the Pancake repo, or run node packages/pancake-cli/bin/pancake.mjs.",
       "apiBaseUrl": "https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api",
-      "endpoints": [],
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/public/v2/leagues",
+          "description": "List public leagues with ids, names, and statuses. Query parameters: query, limit, cursor, sort (id, name, status), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/league",
+          "description": "Show one league with its settings, scoring, and current season. Query parameters: season, limit, cursor, sort (id, name, status, leagueId, seasonId, seasonYear, timezone, rosterSize, irSlots, taxiSlots, taxiRule, taxiMaxSeasons, teamLimit, auctionBudget, waiverMode, faabStartingBudget, weeklyAddLimit, tradeDeadline, tradeVetoMode, tradeVetoWindowHours, tradeVetoThresholdPercent, allowInactiveTrades, playoffStartWeek, playoffEntrants, rookieDraftOrder, futurePickYears, playoffTotalWeeks), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/seasons",
+          "description": "List a league's seasons. Query parameters: limit, cursor, sort (id, leagueId, seasonYear, isCurrent, regularSeasonStart, regularSeasonEnd), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/teams",
+          "description": "List league teams and their ids. Query parameters: team, query, limit, cursor, sort (id, leagueId, name), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/players",
+          "description": "List league players with positions and injury status. Query parameters: player, query, position, limit, cursor, sort (id, leagueId, name, nbaId, nbaTeam, position, injuryStatus, yearsExperience, status, birthdate, injuryReason, injuryExpectedReturn, nbaDraftNumber, careerGames, headshotUrl), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/free-agents",
+          "description": "List unrostered players, including players on waivers. Query parameters: player, query, position, season, limit, cursor, sort (id, leagueId, name, nbaId, nbaTeam, position, injuryStatus, yearsExperience, status, availability, waiverClearsAt, waiverEligible, birthdate, injuryReason, injuryExpectedReturn, nbaDraftNumber, careerGames, headshotUrl), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/rosters",
+          "description": "List roster entries for one team. Query parameters: team (required), season, limit, cursor, sort (id, leagueId, seasonYear, teamId, isOnIR, isOnTaxi), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/standings",
+          "description": "Show league standings with records, points, and rank. Query parameters: team, limit, cursor, sort (id, leagueId, name, wins, losses, ties, pointsFor, pointsAgainst, maxPointsFor, rank), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/matchups",
+          "description": "Show matchup pairings and results. Query parameters: team, week, season, limit, cursor, sort (id, leagueId, seasonYear, weekNumber, endWeekNumber, homeTeamId, awayTeamId, homeTeamName, awayTeamName, homePoints, awayPoints, finalized, winnerTeamId), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/scores",
+          "description": "Show matchup scores. Query parameters: team, week, season, limit, cursor, sort (id, leagueId, seasonYear, weekNumber, endWeekNumber, homeTeamId, awayTeamId, homeTeamName, awayTeamName, homePoints, awayPoints, finalized, winnerTeamId), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/schedule",
+          "description": "Show week-by-week schedules. Query parameters: team, week, season, limit, cursor, sort (id, leagueId, seasonYear, weekNumber, endWeekNumber, homeTeamId, awayTeamId, homeTeamName, awayTeamName, homePoints, awayPoints, finalized, winnerTeamId), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/player-stats",
+          "description": "Show per-player season stats. Query parameters: player, query, position, season, limit, cursor, sort (id, leagueId, name, nbaId, nbaTeam, position, injuryStatus, yearsExperience, status, seasonYear, fantasyPoints, gamesPlayed, points, rebounds, assists, steals, blocks, turnovers, threePointersMade, minutes, birthdate, injuryReason, injuryExpectedReturn, nbaDraftNumber, careerGames, headshotUrl, fieldGoalsMade, fieldGoalsAttempted, freeThrowsMade, freeThrowsAttempted, doubleDoubles, tripleDoubles), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/projections",
+          "description": "Show player projections. Query parameters: player, query, position, limit, cursor, sort (id, leagueId, name, nbaId, nbaTeam, position, injuryStatus, yearsExperience, status, date, source, fetchedAt, projectionStatus, fantasyPoints, points, rebounds, assists, steals, blocks, turnovers, minutes, birthdate, injuryReason, injuryExpectedReturn, nbaDraftNumber, careerGames, headshotUrl), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/drafts",
+          "description": "List league drafts. Query parameters: draft, season, limit, cursor, sort (id, leagueId, seasonYear, draftType, status, scheduledAt, startedAt, completedAt), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/draft-results",
+          "description": "List draft results with players, teams, and prices. Query parameters: draft, team, season, limit, cursor, sort (id, leagueId, seasonYear, draftId, draftType, overallPick, round, teamId, teamName, playerId, playerName, pickedAt, price), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/picks",
+          "description": "List draft picks and their owners. Query parameters: team, season, limit, cursor, sort (id, leagueId, seasonYear, round, teamId, originalTeamId, isUsed), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/trades",
+          "description": "List completed trades; pending offers and accepted unexecuted trades stay private. Query parameters: trade, season, team, limit, cursor, sort (id, leagueId, seasonYear, status, completedAt, proposerTeamId, recipientTeamId), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/trade-assets",
+          "description": "Show the players and picks in completed trades. Query parameters: trade, team, limit, cursor, sort (id, leagueId, tradeId, status, completedAt, fromTeamId, toTeamId, kind, playerId, playerName, pickId, pickSeasonYear, pickRound), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/transactions",
+          "description": "List completed roster moves. Query parameters: team, season, limit, cursor, sort (id, leagueId, teamId, teamName, playerId, playerName, type, occurredAt, tradeId), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/player-games",
+          "description": "Show per-game player box scores. Query parameters: player, season, week, query, limit, cursor, sort (id, leagueId, playerId, playerName, seasonYear, weekNumber, gameDate, opponent, isHome, homeTeam, awayTeam, didNotPlay, minutesPlayed, points, rebounds, offensiveRebounds, defensiveRebounds, assists, steals, blocks, turnovers, personalFouls, fieldGoalsMade, fieldGoalsAttempted, threePointersMade, threePointersAttempted, freeThrowsMade, freeThrowsAttempted, plusMinus, doubleDouble, tripleDouble, fantasyPoints, gameStatus, gameStatusText, gameTime), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/nba-games",
+          "description": "Show NBA games and scores. Query parameters: season, week, date, query, limit, cursor, sort (id, leagueId, nbaGameId, seasonYear, weekNumber, gameDate, gameTime, startedAt, endedAt, status, statusText, homeTeam, awayTeam, homeScore, awayScore), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/player-season-totals",
+          "description": "Show season totals per player. Query parameters: player, season, query, position, limit, cursor, sort (id, leagueId, playerId, playerName, nbaTeam, position, seasonYear, gamesPlayed, minutesPlayed, points, rebounds, offensiveRebounds, defensiveRebounds, assists, steals, blocks, turnovers, personalFouls, fieldGoalsMade, fieldGoalsAttempted, threePointersMade, threePointersAttempted, freeThrowsMade, freeThrowsAttempted, plusMinus, doubleDoubles, tripleDoubles), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/player-windows",
+          "description": "Show rolling 7- or 15-day player averages. Query parameters: player, season, query, position, days, limit, cursor, sort (id, leagueId, playerId, playerName, nbaTeam, position, seasonYear, days, startDate, endDate, avgFantasyPoints, avgPoints, avgRebounds, avgAssists, avgSteals, avgBlocks, avgTurnovers, avgThreePointersMade, avgMinutesPlayed, gamesPlayed), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/weekly-standings",
+          "description": "Show per-week standings. Query parameters: team, week, season, limit, cursor, sort (id, leagueId, seasonYear, weekNumber, teamId, teamName, wins, losses, ties, pointsFor, pointsAgainst, maxPossiblePoints), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/weeks",
+          "description": "List league weeks and their date ranges. Query parameters: week, season, limit, cursor, sort (id, leagueId, seasonYear, weekNumber, weekStart, weekEnd), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/league-history",
+          "description": "Show past seasons with champions and runners-up. Query parameters: season, limit, cursor, sort (id, leagueId, seasonYear, championId, championName, runnerUpId, runnerUpName, teamCount, gameCount, pointsFor), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/playoff-bracket",
+          "description": "Show the playoff bracket. Query parameters: team, week, season, limit, cursor, sort (id, leagueId, seasonYear, weekNumber, endWeekNumber, matchupType, playoffRound, playoffPosition, homeTeamId, homeTeamName, homeSeed, awayTeamId, awayTeamName, awaySeed, homePoints, awayPoints, finalized, winnerTeamId), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/playoff-seeds",
+          "description": "Show playoff seeds. Query parameters: team, season, limit, cursor, sort (id, leagueId, seasonYear, seed, teamId, teamName), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/season-settings",
+          "description": "Show per-season league settings. Query parameters: season, limit, cursor, sort (id, leagueId, seasonYear, isCurrent, playoffStartWeek, playoffEntrants, tradeDeadline, regularSeasonStart, regularSeasonEnd), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/dynasty-rankings",
+          "description": "Show dynasty player rankings and trade values. Query parameters: player, query, position, source, limit, cursor, sort (id, leagueId, playerId, playerName, nbaTeam, source, scoringFormat, sourceRank, dynastyRank, rankChange, tradeValue, age, fetchedAt), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/dynasty-pick-values",
+          "description": "Show dynasty pick trade values by tier. Query parameters: season, tier, source, limit, cursor, sort (id, leagueId, draftYear, round, tier, tradeValue, source, derived, fetchedAt), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/pick-values",
+          "description": "Show predicted pick trade values. Query parameters: team, season, query, limit, cursor, sort (id, leagueId, seasonYear, round, teamId, teamName, originalTeamId, originalTeamName, isUsed, usedAt, predictedTradeValue, predictedAt, predictionVersion), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/draft-order",
+          "description": "Show draft order by team and position. Query parameters: draft, team, season, limit, cursor, sort (id, leagueId, seasonYear, draftId, draftType, position, teamId, teamName), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/draft-swaps",
+          "description": "Show resolved and pending pick swaps. Query parameters: team, season, limit, cursor, sort (id, leagueId, seasonYear, round, status, holderTeamId, holderTeamName, counterpartyTeamId, counterpartyTeamName, holderOverallPick, counterpartyOverallPick, draftId, resolvedAt, createdAt), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/trade-terms",
+          "description": "Show per-team terms of completed trades, including FAAB. Query parameters: trade, team, season, limit, cursor, sort (id, leagueId, tradeId, seasonYear, completedAt, fromTeamId, fromTeamName, toTeamId, toTeamName, side, playerId, playerName, pickId, pickSeasonYear, pickRound, faabAmount, toIR, toTaxi), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/v2/rookie-prospects",
+          "description": "List rookie draft prospects. Query parameters: player, query, position, limit, cursor, sort (id, leagueId, draftId, playerName, nbaTeam, position, nbaId, draftYear, draftRound, draftOverallPick, injuryStatus, headshotUrl), direction."
+        },
+        {
+          "method": "GET",
+          "path": "/public/web",
+          "description": "Markdown index of public leagues with links, readable without JavaScript; accepts the leagues query parameters."
+        },
+        {
+          "method": "GET",
+          "path": "/public/web/<resource>",
+          "description": "Markdown page for any of the 36 resources; accepts the same query parameters as /public/v2/<resource>."
+        }
+      ],
       "commands": [
         {
-          "usage": "pancake leagues [--json]",
-          "description": "List public leagues and their ids."
+          "usage": "pancake leagues [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List public leagues with ids, names, and statuses."
         },
         {
-          "usage": "pancake teams --league <id> [--json]",
-          "description": "List teams in a league."
+          "usage": "pancake league --league <league-id> [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show one league with its settings, scoring, and current season."
         },
         {
-          "usage": "pancake standings --league <id> [--season <season>] [--json]",
-          "description": "Show league standings."
+          "usage": "pancake seasons --league <league-id> [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List a league's seasons."
         },
         {
-          "usage": "pancake matchups --league <id> [--week <week>] [--json]",
-          "description": "Show matchups and results."
+          "usage": "pancake teams --league <league-id> [--team <team-id>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List league teams and their ids."
         },
         {
-          "usage": "pancake rosters --league <id> [--team <id>] [--json]",
-          "description": "Show team rosters."
+          "usage": "pancake players --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List league players with positions and injury status."
         },
         {
-          "usage": "pancake trades --league <id> [--json]",
-          "description": "List completed trades."
+          "usage": "pancake free-agents --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List unrostered players, including players on waivers."
         },
         {
-          "usage": "pancake trade-assets --league <id> --trade <id> [--json]",
-          "description": "Show players and picks in one trade."
+          "usage": "pancake rosters --league <league-id> --team <team-id> [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List roster entries for one team."
         },
         {
-          "usage": "pancake player-stats|projections|free-agents|transactions|drafts|picks --league <id>",
-          "description": "Read stats, projections, free agents, moves, drafts and picks."
+          "usage": "pancake standings --league <league-id> [--team <team-id>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show league standings with records, points, and rank."
         },
         {
-          "usage": "pancake describe",
-          "description": "Show every command, filter, schema and exit code."
+          "usage": "pancake matchups --league <league-id> [--team <team-id>] [--week <week>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show matchup pairings and results."
+        },
+        {
+          "usage": "pancake scores --league <league-id> [--team <team-id>] [--week <week>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show matchup scores."
+        },
+        {
+          "usage": "pancake schedule --league <league-id> [--team <team-id>] [--week <week>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show week-by-week schedules."
+        },
+        {
+          "usage": "pancake player-stats --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show per-player season stats."
+        },
+        {
+          "usage": "pancake projections --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show player projections."
+        },
+        {
+          "usage": "pancake drafts --league <league-id> [--draft <draft-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List league drafts."
+        },
+        {
+          "usage": "pancake draft-results --league <league-id> [--draft <draft-id>] [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List draft results with players, teams, and prices."
+        },
+        {
+          "usage": "pancake picks --league <league-id> [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List draft picks and their owners."
+        },
+        {
+          "usage": "pancake trades --league <league-id> [--trade <trade-id>] [--season <year>] [--team <team-id>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List completed trades; pending offers and accepted unexecuted trades stay private."
+        },
+        {
+          "usage": "pancake trade-assets --league <league-id> [--trade <trade-id>] [--team <team-id>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show the players and picks in completed trades."
+        },
+        {
+          "usage": "pancake transactions --league <league-id> [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List completed roster moves."
+        },
+        {
+          "usage": "pancake player-games --league <league-id> [--player <player-id>] [--season <year>] [--week <week>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show per-game player box scores."
+        },
+        {
+          "usage": "pancake nba-games --league <league-id> [--season <year>] [--week <week>] [--date <yyyy-mm-dd>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show NBA games and scores."
+        },
+        {
+          "usage": "pancake player-season-totals --league <league-id> [--player <player-id>] [--season <year>] [--query <text>] [--position <position>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show season totals per player."
+        },
+        {
+          "usage": "pancake player-windows --league <league-id> [--player <player-id>] [--season <year>] [--query <text>] [--position <position>] [--days <7|15>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show rolling 7- or 15-day player averages."
+        },
+        {
+          "usage": "pancake weekly-standings --league <league-id> [--team <team-id>] [--week <week>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show per-week standings."
+        },
+        {
+          "usage": "pancake weeks --league <league-id> [--week <week>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List league weeks and their date ranges."
+        },
+        {
+          "usage": "pancake league-history --league <league-id> [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show past seasons with champions and runners-up."
+        },
+        {
+          "usage": "pancake playoff-bracket --league <league-id> [--team <team-id>] [--week <week>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show the playoff bracket."
+        },
+        {
+          "usage": "pancake playoff-seeds --league <league-id> [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show playoff seeds."
+        },
+        {
+          "usage": "pancake season-settings --league <league-id> [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show per-season league settings."
+        },
+        {
+          "usage": "pancake dynasty-rankings --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--source <source>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show dynasty player rankings and trade values."
+        },
+        {
+          "usage": "pancake dynasty-pick-values --league <league-id> [--season <year>] [--tier <tier>] [--source <source>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show dynasty pick trade values by tier."
+        },
+        {
+          "usage": "pancake pick-values --league <league-id> [--team <team-id>] [--season <year>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show predicted pick trade values."
+        },
+        {
+          "usage": "pancake draft-order --league <league-id> [--draft <draft-id>] [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show draft order by team and position."
+        },
+        {
+          "usage": "pancake draft-swaps --league <league-id> [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show resolved and pending pick swaps."
+        },
+        {
+          "usage": "pancake trade-terms --league <league-id> [--trade <trade-id>] [--team <team-id>] [--season <year>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show per-team terms of completed trades, including FAAB."
+        },
+        {
+          "usage": "pancake rookie-prospects --league <league-id> [--player <player-id>] [--query <text>] [--position <position>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "List rookie draft prospects."
+        },
+        {
+          "usage": "pancake <resource> [--no-cache] [--cache-dir <dir>] [--api-url <url>]",
+          "description": "Every data command also accepts --no-cache, --cache-dir (default ~/.cache/pancake), and --api-url (default https://ceeytbfmwsnzalxlkalc.supabase.co/functions/v1/api, or PANCAKE_API_URL). Output is JSON when stdout is redirected; --json and --text force a format. --help prints the description and --version prints 2.0.0. Exit codes: 0 success, 2 usage, 4 unavailable, 5 rate limit, 6 transport, 7 server or schema."
+        },
+        {
+          "usage": "pancake describe [resource]",
+          "description": "Show every command, filter, option, response schema, and exit code; pass a resource to describe only it. Works offline."
+        },
+        {
+          "usage": "pancake explain <resource|resource.field>",
+          "description": "Show the response schema for a resource or one field, such as trades.completedAt. Works offline."
         }
       ],
       "examples": [
-        "pancake leagues --json",
-        "pancake standings --league <id> --json",
-        "pancake trades --league <id>",
-        "pancake free-agents --league <id> --query Jokic"
+        "pancake leagues --limit 2 --json",
+        "pancake teams --league <league-id> --limit 2 --json",
+        "pancake rosters --league <league-id> --team <team-id> --json",
+        "pancake standings --league <league-id> --json",
+        "pancake trades --league <league-id> --limit 2",
+        "pancake free-agents --league <league-id> --limit 2 --json",
+        "pancake trade-assets --league <league-id> --trade <trade-id> --json",
+        "pancake player-games --league <league-id> --player <player-id> --season 2027",
+        "pancake player-windows --league <league-id> --days 7",
+        "pancake league-history --league <league-id>",
+        "pancake describe",
+        "pancake explain trades.completedAt"
       ]
     },
     {
