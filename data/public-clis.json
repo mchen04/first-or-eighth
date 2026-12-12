@@ -283,7 +283,7 @@
         {
           "method": "GET",
           "path": "/public/v2/player-games",
-          "description": "Show per-game player box scores. Query parameters: league (required), player, season, week, query, limit, cursor, sort (id, leagueId, playerId, playerName, seasonYear, weekNumber, gameDate, opponent, isHome, homeTeam, awayTeam, didNotPlay, minutesPlayed, points, rebounds, offensiveRebounds, defensiveRebounds, assists, steals, blocks, turnovers, personalFouls, fieldGoalsMade, fieldGoalsAttempted, threePointersMade, threePointersAttempted, freeThrowsMade, freeThrowsAttempted, plusMinus, doubleDouble, tripleDouble, fantasyPoints, gameStatus, gameStatusText, gameTime), direction."
+          "description": "Show per-game player box scores; requires player or week because unfiltered game logs time out. Query parameters: league (required), player or week (required), season, query, limit, cursor, sort (id, leagueId, playerId, playerName, seasonYear, weekNumber, gameDate, opponent, isHome, homeTeam, awayTeam, didNotPlay, minutesPlayed, points, rebounds, offensiveRebounds, defensiveRebounds, assists, steals, blocks, turnovers, personalFouls, fieldGoalsMade, fieldGoalsAttempted, threePointersMade, threePointersAttempted, freeThrowsMade, freeThrowsAttempted, plusMinus, doubleDouble, tripleDouble, fantasyPoints, gameStatus, gameStatusText, gameTime), direction."
         },
         {
           "method": "GET",
@@ -373,7 +373,7 @@
         {
           "method": "GET",
           "path": "/public/web/<resource>",
-          "description": "Markdown page for any of the 36 resources; accepts the same query parameters as /public/v2/<resource>, where league is required except for leagues."
+          "description": "Markdown page for any of the 36 resources; accepts the same query parameters as /public/v2/<resource>, where league is required except for leagues and player-games requires player or week."
         }
       ],
       "commands": [
@@ -454,8 +454,8 @@
           "description": "List completed roster moves."
         },
         {
-          "usage": "pancake player-games --league <league-id> [--player <player-id>] [--season <year>] [--week <week>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
-          "description": "Show per-game player box scores."
+          "usage": "pancake player-games --league <league-id> (--player <player-id> | --week <week>) [--season <year>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
+          "description": "Show per-game player box scores; requires player or week because unfiltered game logs time out."
         },
         {
           "usage": "pancake nba-games --league <league-id> [--season <year>] [--week <week>] [--date <yyyy-mm-dd>] [--query <text>] [--limit <n>] [--cursor <cursor>] [--sort <field>] [--direction <asc|desc>] [--json|--text]",
@@ -543,6 +543,7 @@
         "pancake free-agents --league <league-id> --limit 2 --json",
         "pancake trade-assets --league <league-id> --trade <trade-id> --json",
         "pancake player-games --league <league-id> --player <player-id> --season 2027",
+        "pancake player-games --league <league-id> --week 1 --json",
         "pancake player-windows --league <league-id> --days 7",
         "pancake league-history --league <league-id>",
         "pancake describe",

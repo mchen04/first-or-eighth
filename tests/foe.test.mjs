@@ -169,6 +169,17 @@ test("data/public-clis.json describes the Pancake public CLI and API exactly", a
   const nbaGamesCommand = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake nba-games "));
   assert.ok(nbaGamesCommand.usage.includes("[--date <yyyy-mm-dd>]"));
 
+  const playerGames = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake player-games "));
+  assert.ok(playerGames.usage.startsWith("pancake player-games --league <league-id> (--player <player-id> | --week <week>) "));
+  assert.ok(!playerGames.usage.includes("[--player"));
+  assert.ok(!playerGames.usage.includes("[--week"));
+  const playerGamesEndpoint = pancake.endpoints.find((ep) => ep.path === "/public/v2/player-games");
+  assert.ok(playerGamesEndpoint.description.includes("requires player or week"));
+  assert.ok(playerGamesEndpoint.description.includes("Query parameters: league (required), player or week (required), season, query, "));
+  assert.ok(pancake.endpoints.find((ep) => ep.path === "/public/web/<resource>").description.includes("player-games requires player or week"));
+  assert.ok(pancake.examples.some((example) => example.startsWith("pancake player-games ") && example.includes("--player <player-id>")));
+  assert.ok(pancake.examples.some((example) => example.startsWith("pancake player-games ") && example.includes("--week ")));
+
   for (const resource of ["trade-assets", "trade-terms"]) {
     const endpoint = pancake.endpoints.find((ep) => ep.path === `/public/v2/${resource}`);
     assert.ok(endpoint.description.includes("players, picks, and budget transfers"), `${resource} must name players, picks, and budget transfers`);
