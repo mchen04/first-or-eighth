@@ -145,6 +145,19 @@ test("data/public-clis.json describes the Pancake public CLI and API exactly", a
   assert.equal(new Set(pancake.endpoints.map((ep) => ep.path)).size, pancake.endpoints.length);
   assert.equal(pancake.endpoints.length, 38);
 
+  for (const resource of PANCAKE_RESOURCES) {
+    const endpoint = pancake.endpoints.find((ep) => ep.path === `/public/v2/${resource}`);
+    if (resource === "leagues") {
+      assert.ok(endpoint.description.includes("Query parameters: query, "));
+      assert.ok(!endpoint.description.includes("league (required)"));
+    } else {
+      assert.ok(endpoint.description.includes("Query parameters: league (required), "), `/public/v2/${resource} must list league as required`);
+    }
+  }
+  assert.ok(pancake.endpoints.find((ep) => ep.path === "/public/v2/rosters").description.includes("Query parameters: league (required), team (required), "));
+  const webResource = pancake.endpoints.find((ep) => ep.path === "/public/web/<resource>");
+  assert.ok(webResource.description.includes("league is required except for leagues"));
+
   const tradeTerms = pancake.endpoints.find((ep) => ep.path === "/public/v2/trade-terms");
   assert.ok(!/faab/i.test(JSON.stringify(tradeTerms)), "trade-terms must not mention FAAB amounts");
   assert.ok(tradeTerms.description.includes("sort (id, leagueId, tradeId, seasonYear, completedAt, fromTeamId, fromTeamName, toTeamId, toTeamName, side, kind, playerId, playerName, pickId, pickSeasonYear, pickRound, toIR, toTaxi)"));
@@ -155,6 +168,14 @@ test("data/public-clis.json describes the Pancake public CLI and API exactly", a
   assert.ok(nbaGames.description.includes("date filter must be a real calendar date"));
   const nbaGamesCommand = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake nba-games "));
   assert.ok(nbaGamesCommand.usage.includes("[--date <yyyy-mm-dd>]"));
+
+  for (const resource of ["trade-assets", "trade-terms"]) {
+    const endpoint = pancake.endpoints.find((ep) => ep.path === `/public/v2/${resource}`);
+    assert.ok(endpoint.description.includes("players, picks, and budget transfers"), `${resource} must name players, picks, and budget transfers`);
+    assert.ok(endpoint.description.includes("budget amounts stay private"), `${resource} must state budget amounts stay private`);
+  }
+  const commonOptions = pancake.commands.find((cmd) => cmd.usage.startsWith("pancake <resource>"));
+  assert.ok(commonOptions.description.includes("--help prints the same JSON as pancake describe"));
 
   assert.ok(pancake.examples.length >= 10);
   assert.ok(pancake.examples.some((example) => example.includes("--team <team-id>")));
