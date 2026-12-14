@@ -32,7 +32,7 @@
   letter-spacing: 0.08em;
 }
 
-.creator-handle:hover {
+a.creator-handle:hover {
   color: var(--text);
 }
 

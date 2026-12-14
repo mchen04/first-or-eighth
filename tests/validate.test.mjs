@@ -32,6 +32,14 @@ test("a complete live game validates", () => {
   assert.deepEqual(errorsFor({}), []);
 });
 
+// Intent: the builders list shows a tester by first name and ticket count, with no GitHub profile.
+test("a tester needs a whole ticket count instead of a GitHub profile", () => {
+  const errorsWith = (tickets) => validateData(buildData({ kyle: { name: "Kyle", color: "#9b5de5", tickets } }, []));
+  assert.deepEqual(errorsWith(23), []);
+  assert.deepEqual(errorsWith("lots"), ['Creator kyle has an invalid ticket count: lots']);
+  assert.deepEqual(errorsWith(undefined), ["Creator kyle is missing a handle", "Creator kyle has an invalid GitHub URL: undefined"]);
+});
+
 test("captures are derived from the id unless disabled", () => {
   const derived = buildData(creators, [game({ id: "thing", screenshot: undefined })]).games[0];
   assert.deepEqual(derived.screenshot, {
