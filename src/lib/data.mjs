@@ -41,7 +41,8 @@ function normalizeCreators(raw) {
       handle: text(value?.handle),
       githubUrl: value?.github,
       color: value?.color,
-      bio: text(value?.bio)
+      bio: text(value?.bio),
+      tickets: value?.tickets
     };
   }
   return creators;
@@ -113,8 +114,12 @@ export function validateData({ creators, games }) {
 
   for (const [id, creator] of Object.entries(creators)) {
     if (!creator.name) errors.push(`Creator ${id} is missing a name`);
-    if (!creator.handle) errors.push(`Creator ${id} is missing a handle`);
-    if (!isUrl(creator.githubUrl)) errors.push(`Creator ${id} has an invalid GitHub URL: ${creator.githubUrl}`);
+    if (creator.tickets != null) {
+      if (!Number.isInteger(creator.tickets) || creator.tickets < 0) errors.push(`Creator ${id} has an invalid ticket count: ${show(creator.tickets)}`);
+    } else {
+      if (!creator.handle) errors.push(`Creator ${id} is missing a handle`);
+      if (!isUrl(creator.githubUrl)) errors.push(`Creator ${id} has an invalid GitHub URL: ${creator.githubUrl}`);
+    }
     if (!isHexColor(creator.color)) errors.push(`Creator ${id} has an invalid color: ${creator.color}`);
   }
 

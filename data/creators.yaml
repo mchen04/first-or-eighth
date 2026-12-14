@@ -14,6 +14,8 @@
 #   github  Full https:// URL to their GitHub profile.
 #   color   Hex accent color.
 #   bio     One-line bio (optional).
+#   tickets Testers only, in place of handle and github: how many tickets they
+#           have submitted. A fixed count, updated by hand. Labels them Tester.
 
 michael:
   name: Michael
@@ -38,3 +40,9 @@ justin:
   handle: "@justinwtan"
   github: https://github.com/justinwtan
   color: "#5b8cff"
+
+# Ticket count as of 2026-12-14.
+kyle:
+  name: Kyle
+  tickets: 23
+  color: "#9b5de5"

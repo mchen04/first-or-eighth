@@ -56,7 +56,8 @@ fails when any embedded block no longer matches its source.
 - The nav drawer and the detail overlay share one modal layer (scroll lock,
   inert background, focus trap, focus restore).
 - Entries are listed alphabetically by default; builders are listed alphabetically
-  and their handles link to GitHub profiles.
+  and their handles link to GitHub profiles. A tester shows "Tester" and a fixed
+  ticket count in place of the handle and the created and edited counts.
 - The topbar online count is derived from Live entries.
 - Responsive search, genre chips, sort control, and card grid. Search and sort
   re-render only the results region, preserving control focus.

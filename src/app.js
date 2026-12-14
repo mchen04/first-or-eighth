@@ -955,6 +955,7 @@ function creatorRow(game, id) {
 
 function creatorCard(id, creator) {
   const { created, edited, listed } = creatorList(id);
+  const isTester = creator.tickets != null;
 
   return `
     <article class="creator-card surface">
@@ -962,13 +963,14 @@ function creatorCard(id, creator) {
         <span class="person-orb" style="--person:${escapeAttr(safeColor(creator.color))}" aria-hidden="true"></span>
         <div>
           <h2>${escapeHtml(creator.name)}</h2>
-          <a class="creator-handle" href="${escapeAttr(safeUrl(creator.githubUrl))}" target="_blank" rel="noreferrer noopener" aria-label="${escapeAttr(`${creator.name} on GitHub (${creator.handle}) — opens in a new tab`)}">${escapeHtml(creator.handle)}</a>
+          ${isTester ? `<span class="creator-handle">Tester</span>` : `<a class="creator-handle" href="${escapeAttr(safeUrl(creator.githubUrl))}" target="_blank" rel="noreferrer noopener" aria-label="${escapeAttr(`${creator.name} on GitHub (${creator.handle}) — opens in a new tab`)}">${escapeHtml(creator.handle)}</a>`}
         </div>
       </div>
       ${creator.bio ? `<p>${escapeHtml(creator.bio)}</p>` : ""}
       <div class="creator-stats">
+        ${isTester ? `<span><strong>${creator.tickets}</strong> tickets submitted</span>` : `
         <span><strong>${created.length}</strong> created</span>
-        <span><strong>${edited.length}</strong> edited</span>
+        <span><strong>${edited.length}</strong> edited</span>`}
       </div>
       ${listed.length ? `<div class="creator-games" data-creator-games="${escapeAttr(id)}"></div>` : ""}
     </article>

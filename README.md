@@ -46,6 +46,9 @@ Copy a block in `data/creators.yaml`, give it a new id, and fill in `name`,
 `handle`, `github`, `color`, and `bio`. Reference the id from any entry's
 `creator` or `editors`. Then run `npm run build`.
 
+A tester has `tickets` in place of `handle` and `github`: the number of tickets
+they have submitted. It is a fixed count, so change it by hand and rebuild.
+
 ### Add a game or tool
 
 1. Add an entry to `data/games.yaml` (copy an existing block — the fields are
